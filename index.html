@@ -7,7 +7,7 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="form-version" content="2026-09-04-ads-personales">
+  <meta name="form-version" content="2026-12-12-citas-del-dia">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <title>Auto Republic — Reporte Diario de Visitas</title>
@@ -853,6 +853,47 @@
     .location-banner .dot.kissimmee { background: #f59e0b; }
 
     /* Start Screen */
+    /* ===== Citas de hoy (calendario del CRM) ===== */
+    .citas-panel { background:#fff; border-radius:16px; box-shadow:0 10px 25px rgba(0,0,0,0.08); padding:18px 20px; margin-bottom:16px; }
+    .citas-head { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .citas-head h3 { font-size:17px; font-weight:800; color:var(--gray-900); margin:0; }
+    .citas-res { font-size:13px; color:var(--gray-500); font-weight:600; }
+    .citas-res b { color:var(--gray-900); }
+    .citas-res .falta { color:#b45309; }
+    .citas-res .ok { color:#047857; }
+    .citas-acc { margin-left:auto; display:flex; gap:8px; }
+    .citas-link { background:#fff; border:1.5px solid var(--gray-200); border-radius:9px; padding:7px 12px; font-size:12.5px; font-weight:700; color:var(--gray-700); cursor:pointer; font-family:inherit; }
+    .citas-link:hover { border-color:var(--gray-400); }
+    .citas-ayuda { font-size:12.5px; color:var(--gray-500); margin:6px 0 0; }
+    .citas-lista { margin-top:12px; border-top:1px solid var(--gray-200); }
+    .cita-row { display:grid; grid-template-columns:78px minmax(150px,1.3fr) minmax(150px,1fr) auto; gap:12px; align-items:center; padding:9px 4px; border-bottom:1px solid var(--gray-100); }
+    .cita-row.pend-vencida { background:#fffbeb; }
+    .cita-hora { font-weight:800; font-size:13.5px; color:var(--gray-900); font-variant-numeric:tabular-nums; }
+    .cita-cli { font-weight:700; font-size:13.5px; color:var(--gray-900); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .cita-cli span { font-weight:500; color:var(--gray-500); margin-left:8px; font-variant-numeric:tabular-nums; }
+    .cita-quien { font-size:12.5px; color:var(--gray-700); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .cita-quien em { font-style:normal; color:var(--gray-400); }
+    .cita-btns { display:flex; border:1.5px solid var(--gray-200); border-radius:9px; overflow:hidden; }
+    .cita-btn { background:#fff; border:0; padding:8px 12px; font-size:12.5px; font-weight:700; color:var(--gray-700); cursor:pointer; font-family:inherit; min-height:36px; white-space:nowrap; }
+    .cita-btn:not(:last-child) { border-right:1px solid var(--gray-200); }
+    .cita-btn:hover { background:var(--gray-100); }
+    .cita-btn.on-showed { background:var(--green); color:#fff; }
+    .cita-btn.on-noshow { background:var(--red); color:#fff; }
+    .cita-btn.on-cancelled { background:var(--gray-700); color:#fff; }
+    .cita-btn.on-invalid { background:var(--gray-400); color:#fff; }
+    .cita-btn[disabled] { opacity:.5; cursor:wait; }
+    .citas-vacio { padding:14px 4px; font-size:13.5px; color:var(--gray-500); }
+    .cita-badge { margin:0 0 12px; background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:10px; padding:9px 12px; font-size:12.5px; color:#1e3a8a; line-height:1.45; }
+    .cita-badge b { font-weight:800; }
+    @media (max-width: 768px) {
+      .citas-panel { padding:14px; }
+      .citas-acc { margin-left:0; width:100%; }
+      .cita-row { grid-template-columns:64px 1fr; gap:4px 10px; padding:11px 2px; }
+      .cita-quien { grid-column:2; }
+      .cita-btns { grid-column:1 / -1; margin-top:4px; }
+      .cita-btn { flex:1 1 0; min-height:44px; padding:8px 4px; }
+    }
+
     .start-screen {
       background: white;
       border-radius: 0 0 16px 16px;
@@ -1456,17 +1497,19 @@
     </div>
 
     <!-- Start Screen -->
+    <div class="citas-panel" id="citas-panel" style="display:none;"></div>
+
     <div class="start-screen" id="start-screen">
       <div class="start-icon">
         <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
         </svg>
       </div>
-      <h2>¿Cuántas visitas hubo hoy?</h2>
-      <p class="start-sub">Indica el número total para abrir los espacios correspondientes. Después podrás agregar o quitar visitas si el número cambia.</p>
+      <h2>¿Cuántas visitas llegaron sin cita?</h2>
+      <p class="start-sub" id="start-sub">Cada cita que marques «Llegó» arriba abre su espacio sola. Aquí pon solo las visitas que no estaban en el calendario (walk-in o sin agendar). Después podrás agregar o quitar.</p>
       <div class="start-counter">
         <button class="counter-btn" id="counter-minus" onclick="changeCount(-1)">&minus;</button>
-        <div class="counter-value" id="counter-value">4</div>
+        <div class="counter-value" id="counter-value">0</div>
         <button class="counter-btn" id="counter-plus" onclick="changeCount(1)">+</button>
       </div>
       <div>
@@ -1685,7 +1728,7 @@
     // Auth via Supabase app_users table
 
     const rows = [];
-    let visitCount = 4;
+    let visitCount = 0;
     let currentUser = null;
     let currentUserAccess = 'all';
     let currentLocation = null;
@@ -1858,6 +1901,7 @@
       document.getElementById('main-form').style.display = 'none';
       document.getElementById('already-sent-screen').style.display = 'none';
       document.getElementById('edit-banner').style.display = 'none';
+      citasPintar();
     }
 
     async function selectLocation(loc) {
@@ -1989,6 +2033,7 @@
       const denied = visits.filter(v => v.result === 'denied');
       const netProfit = sales.reduce((s, v) => s + (v.net_profit || 0), 0);
 
+      citasPintar();
       document.getElementById('already-sent-title').textContent = `Reporte del ${formatDateLong(report.date)}`;
       const time = new Date(report.submitted_at).toLocaleTimeString('es-US', {hour: 'numeric', minute: '2-digit'});
       document.getElementById('already-sent-by').textContent = `Enviado por ${escapeHtml(report.submitted_by)} a las ${time}`;
@@ -2027,6 +2072,9 @@
           || (v.subgen === true ? 'Self-gen' : '');
         Object.assign(rows[i], {
           scheduledBy: inferredScheduledBy,
+          apptId: v.appt_id || '',
+          apptContact: v.appt_contact_name || '',
+          apptInfo: v.appt_info || '',
           noContact: !!v.no_contact,
           _walkInDecided: inferredScheduledBy === 'Walk-in',
           phone: v.phone || '',
@@ -2062,6 +2110,7 @@
       visitCount = saved.visits.length;
       updateAddBtn();
       updateStats();
+      citasCargar();
     }
 
     function cancelEdit() {
@@ -2079,9 +2128,9 @@
     }
 
     function changeCount(delta) {
-      visitCount = Math.max(1, Math.min(MAX_CARDS, visitCount + delta));
+      visitCount = Math.max(0, Math.min(MAX_CARDS, visitCount + delta));
       document.getElementById('counter-value').textContent = visitCount;
-      document.getElementById('counter-minus').disabled = visitCount <= 1;
+      document.getElementById('counter-minus').disabled = visitCount <= 0;
       document.getElementById('counter-plus').disabled = visitCount >= MAX_CARDS;
     }
 
@@ -2100,9 +2149,15 @@
       document.getElementById('main-form').style.display = 'block';
       rows.length = 0;
       document.getElementById('rows-container').innerHTML = '';
-      for (let i = 0; i < visitCount; i++) createCard(i);
+      // Primero las citas marcadas «Llegó»; después los espacios para visitas sin cita.
+      citasQueLlegaron().slice(0, MAX_CARDS).forEach(c => { createCard(rows.length); citaLlenarTarjeta(rows.length - 1, c); });
+      const extra = Math.min(visitCount, MAX_CARDS - rows.length);
+      for (let k = 0; k < extra; k++) createCard(rows.length);
+      if (rows.length === 0) createCard(0);
+      if (rows.some(r => r.apptId)) _tocado = true;
       updateAddBtn();
       updateStats();
+      citasPintar();
     }
 
     function showStartScreen() {
@@ -2115,6 +2170,7 @@
       rows.length = 0;
       document.getElementById('rows-container').innerHTML = '';
       changeCount(0);
+      citasCargar();
     }
 
     function createCard(index) {
@@ -3063,6 +3119,8 @@
       if (r.scheduledBy === 'Call Center' ? esNA(r.setter) : !r.setter.trim()) errs.push('setter');
       if (esNA(r.closer)) errs.push('closer');
       if (!r.closer2.trim()) errs.push('closer2');
+      // El segundo vendedor no puede ser la misma persona que el primero.
+      else if (r.closer.trim() && r.closer2.trim().toLowerCase() === r.closer.trim().toLowerCase()) errs.push('closer2');
       if (r.applied === null) errs.push('applied');
 
       if (r.applied === true) {
@@ -3154,6 +3212,15 @@
         return;
       }
 
+      // Ninguna cita de hoy que ya pasó puede quedar sin marcar.
+      const sinMarcar = citasSinMarcar();
+      if (sinMarcar.length) {
+        _citas.abierto = true; citasPintar();
+        document.getElementById('citas-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast(sinMarcar.length === 1 ? 'Falta marcar 1 cita de hoy antes de enviar' : `Faltan ${sinMarcar.length} citas de hoy por marcar antes de enviar`);
+        return;
+      }
+
       // Clear all invalid markers first
       for (let i = 0; i < rows.length; i++) clearInvalid(i);
 
@@ -3187,6 +3254,9 @@
         location: currentLocation,
         visits: filled.map(r => ({
           scheduled_by: r.scheduledBy || null,
+          appt_id: r.apptId || null,
+          appt_contact_name: r.apptId ? (r.apptContact || null) : null,
+          appt_info: r.apptId ? (r.apptInfo || null) : null,
           no_contact: !!r.noContact,
           phone: r.phone,
           name: r.name,
@@ -3499,6 +3569,7 @@
       updateStats();
       pintarGuardado(b.at);
       _tocado = true;
+      citasCargar();
       showToast('Recuperamos lo que llevabas del reporte de hoy');
     }
     // Qué mostrar al entrar: lo que quedó a medias gana sobre la pantalla de inicio.
@@ -3518,6 +3589,162 @@
     // Al salir de la página o esconderla (cambiar de app), se guarda al instante.
     document.addEventListener('visibilitychange', () => { if (document.hidden) guardarBorrador(); });
     window.addEventListener('pagehide', guardarBorrador);
+
+    // ===================== Citas de hoy (calendario del CRM) =====================
+    // Al abrir el reporte, el manager ve TODAS las citas que tocaban hoy en su tienda.
+    // Marca cada una con los estatus del calendario; «Llegó» abre la visita ya llena.
+    // El calendario del CRM y el reporte se llenan en el mismo acto.
+    const CITAS_URL = `${SUPA_URL}/functions/v1/citas-del-dia`;
+    const _citas = { lista: [], ok: false, cargando: false, error: '', abierto: true, loc: null, ocupadas: {} };
+    const CITA_ESTATUS = [['showed','Llegó'],['noshow','No llegó'],['cancelled','Canceló'],['invalid','Inválida']];
+    const citaPendiente = c => !['showed','noshow','cancelled','invalid'].includes(c.status);
+    const citaYaPaso = c => new Date(c.start).getTime() <= Date.now();
+    const soloDigitos10 = p => { const d = String(p || '').replace(/\D/g, ''); return d.length > 10 ? d.slice(-10) : d; };
+    const citaHora = c => new Date(c.start).toLocaleTimeString('es-US', { hour: 'numeric', minute: '2-digit', hourCycle: 'h12', timeZone: 'America/New_York' });
+    const citaTel = p => { const d = soloDigitos10(p); return d.length === 10 ? `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}` : (p || ''); };
+    function citasQueLlegaron() { return _citas.lista.filter(c => c.status === 'showed'); }
+    function citasSinMarcar() { return _citas.ok ? _citas.lista.filter(c => citaPendiente(c) && citaYaPaso(c)) : []; }
+    function citaEnPantalla() {
+      const v = id => document.getElementById(id).style.display !== 'none';
+      return !!currentLocation && (v('start-screen') || v('main-form'));
+    }
+    function citaTieneTarjeta(c) {
+      const tel = soloDigitos10(c.phone);
+      return rows.some(r => r.apptId === c.id || (tel && soloDigitos10(r.phone) === tel));
+    }
+    function citaTexto(c) {
+      const quien = c.bookerName ? `agendó ${c.bookerName}` : 'sin dato de quién agendó';
+      return `${citaHora(c)} · ${quien}`;
+    }
+    function citaLlenarTarjeta(i, c) {
+      const d = soloDigitos10(c.phone);
+      const esCC = c.bookerTeam === 'call-center';
+      Object.assign(rows[i], {
+        apptId: c.id, apptContact: c.contactName || '', apptInfo: citaTexto(c),
+        scheduledBy: esCC ? 'Call Center' : 'Self-gen',
+        phone: d.length === 10 ? `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}` : '',
+        name: c.contactName || '',
+        setter: esCC ? (c.bookerName || '') : '',
+        closer: esCC ? '' : (c.bookerName || '')
+      });
+      syncCardUI(i);
+    }
+    // Las citas que ya están «Llegó» y todavía no tienen su visita en el reporte, se agregan.
+    function citasAgregarFaltantes() {
+      if (document.getElementById('main-form').style.display === 'none') return 0;
+      let n = 0;
+      citasQueLlegaron().forEach(c => {
+        if (citaTieneTarjeta(c) || rows.length >= MAX_CARDS) return;
+        const vacia = rows.findIndex(r => !isFilled(r));
+        if (vacia >= 0) citaLlenarTarjeta(vacia, c);
+        else { createCard(rows.length); citaLlenarTarjeta(rows.length - 1, c); }
+        n++;
+      });
+      if (n) { _tocado = true; updateAddBtn(); updateStats(); }
+      return n;
+    }
+    async function citasCargar(silencio) {
+      if (!currentLocation) return;
+      if (_citas.loc !== currentLocation) { _citas.lista = []; _citas.ok = false; _citas.loc = currentLocation; }
+      _citas.cargando = true; _citas.error = ''; citasPintar();
+      try {
+        const res = await fetch(CITAS_URL, { method: 'POST', headers: SUPA_HEADERS, body: JSON.stringify({ action: 'list', location: currentLocation, date: todayKey() }) });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok || !j.ok) throw new Error(j.error || res.status);
+        _citas.lista = j.citas || []; _citas.ok = true;
+        _citas.abierto = document.getElementById('main-form').style.display === 'none' || citasSinMarcar().length > 0;
+        const n = citasAgregarFaltantes();
+        if (n && !silencio) showToast(n === 1 ? 'Se agregó 1 visita de una cita marcada «Llegó»' : `Se agregaron ${n} visitas de citas marcadas «Llegó»`);
+      } catch (e) {
+        console.error('citasCargar', e);
+        _citas.ok = false; _citas.error = 'No se pudo leer el calendario. El reporte se puede llenar igual.';
+      }
+      _citas.cargando = false; citasPintar();
+    }
+    function citasPintar() {
+      const el = document.getElementById('citas-panel');
+      if (!el) return;
+      if (!citaEnPantalla()) { el.style.display = 'none'; return; }
+      el.style.display = '';
+      const L = _citas.lista, falta = L.filter(citaPendiente), vencidas = citasSinMarcar();
+      let res;
+      if (_citas.cargando && !L.length) res = 'Leyendo el calendario…';
+      else if (_citas.error) res = `<span class="falta">${escapeHtml(_citas.error)}</span>`;
+      else if (!L.length) res = 'No hay citas en el calendario para hoy';
+      else res = `<b>${L.length}</b> ${L.length === 1 ? 'cita' : 'citas'} · ${(n => `<b>${n}</b> ${n === 1 ? 'llegó' : 'llegaron'}`)(L.filter(c => c.status === 'showed').length)} · ` +
+        (falta.length ? `<span class="falta"><b>${falta.length}</b> por marcar</span>` : '<span class="ok">todas marcadas ✓</span>');
+      const filas = L.map(c => {
+        const ocupada = !!_citas.ocupadas[c.id];
+        const btns = CITA_ESTATUS.map(([k, t]) =>
+          `<button type="button" class="cita-btn ${c.status === k ? 'on-' + k : ''}" ${ocupada ? 'disabled' : ''} onclick="citaMarcar('${escapeAttr(c.id)}','${k}')">${t}</button>`).join('');
+        const equipo = c.bookerTeam === 'call-center' ? 'Call Center' : (c.bookerTeam ? 'Vendedor' : '');
+        return `<div class="cita-row ${citaPendiente(c) && citaYaPaso(c) ? 'pend-vencida' : ''}">
+          <div class="cita-hora">${citaHora(c)}</div>
+          <div class="cita-cli" title="${escapeAttr(c.contactName)}">${escapeHtml(c.contactName || 'Sin nombre')}<span>${escapeHtml(citaTel(c.phone))}</span></div>
+          <div class="cita-quien">${c.bookerName ? 'Agendó ' + escapeHtml(c.bookerName) : 'Sin dato de quién agendó'}${equipo ? ` <em>· ${equipo}</em>` : ''}</div>
+          <div class="cita-btns">${btns}</div>
+        </div>`;
+      }).join('');
+      el.innerHTML = `
+        <div class="citas-head">
+          <h3>Citas de hoy · ${escapeHtml(currentLocation)}</h3>
+          <div class="citas-res">${res}</div>
+          <div class="citas-acc">
+            <button type="button" class="citas-link" onclick="citasCargar()">↻ Actualizar</button>
+            ${L.length ? `<button type="button" class="citas-link" onclick="_citas.abierto=!_citas.abierto;citasPintar()">${_citas.abierto ? 'Ocultar citas ▴' : 'Ver citas ▾'}</button>` : ''}
+          </div>
+        </div>
+        ${L.length && _citas.abierto ? `<p class="citas-ayuda">Marca cada cita. «Llegó» abre su visita en el reporte con el cliente ya puesto y actualiza el calendario del CRM.${vencidas.length ? ` Las resaltadas ya pasaron de hora y hay que marcarlas para poder enviar.` : ''}</p>
+        <div class="citas-lista">${filas}</div>` : ''}`;
+    }
+    async function citaMarcar(id, estatus) {
+      const c = _citas.lista.find(x => x.id === id);
+      if (!c || _citas.ocupadas[id]) return;
+      const antes = c.status;
+      const nuevo = antes === estatus ? 'confirmed' : estatus;     // tocar el mismo lo deja sin marcar
+      const idx = rows.findIndex(r => r.apptId === id);
+      if (antes === 'showed' && nuevo !== 'showed' && idx >= 0) {
+        const r = rows[idx];
+        const conDatos = r.applied !== null || r.result !== null || r.sale !== null;
+        if (conDatos && !(await arConfirm('La visita de esta cita ya tiene datos en el reporte y se va a quitar.', { title: '¿Ya no llegó?', okText: 'Sí, quitar la visita', danger: true }))) return;
+      }
+      _citas.ocupadas[id] = true; c.status = nuevo; citasPintar();
+      try {
+        const res = await fetch(CITAS_URL, { method: 'POST', headers: SUPA_HEADERS, body: JSON.stringify({ action: 'mark', appointmentId: id, status: nuevo }) });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok || !j.ok) throw new Error(j.error || res.status);
+      } catch (e) {
+        console.error('citaMarcar', e);
+        c.status = antes; delete _citas.ocupadas[id]; citasPintar();
+        showToast('No se pudo guardar en el calendario. Intenta de nuevo.');
+        return;
+      }
+      delete _citas.ocupadas[id];
+      const enForm = document.getElementById('main-form').style.display !== 'none';
+      if (enForm && nuevo === 'showed') {
+        if (citasAgregarFaltantes()) showToast('Visita agregada al reporte');
+      } else if (enForm && antes === 'showed') {
+        const i = rows.findIndex(r => r.apptId === id);
+        if (i >= 0) {
+          rows.splice(i, 1);
+          rebuildAllCards();
+          if (rows.length === 0) { createCard(0); updateAddBtn(); updateStats(); }
+          _tocado = true; guardarBorradorPronto();
+        }
+      }
+      citasPintar();
+    }
+    // Etiqueta de la cita dentro de la tarjeta de la visita.
+    const _syncCardUIBase = syncCardUI;
+    syncCardUI = function (index) {
+      _syncCardUIBase(index);
+      const card = getCard(index), r = rows[index];
+      if (!card || !r) return;
+      let b = card.querySelector('.cita-badge');
+      if (!r.apptId) { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement('div'); b.className = 'cita-badge'; card.querySelector('.card-header').after(b); }
+      b.innerHTML = `<b>Cita de hoy${r.apptInfo ? ' · ' + escapeHtml(r.apptInfo) : ''}</b>${r.apptContact ? ' · a nombre de ' + escapeHtml(r.apptContact) : ''}<br>Si quien vino o compró es otra persona, cambia el nombre y el teléfono: la cita queda ligada igual.`;
+    };
 
     // ===== Avisos propios: arConfirm / arAlert / arPrompt (mismo flujo que confirm/alert/prompt) =====
     function arDialog({ title = '', message = '', input = false, okText = 'Aceptar', cancelText = 'Cancelar', showCancel = true, danger = false }) {
